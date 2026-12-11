@@ -18,6 +18,10 @@ export const NAV_ITEMS = [
     href: 'approach',
   },
   {
+    title: 'Experience',
+    href: 'experience',
+  },
+  {
     title: 'Contact',
     href: 'contact',
   },
@@ -27,7 +31,7 @@ export const CARDS = [
   {
     title: 'Design',
     description:
-      'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ipsam alias placeat temporibus mollitia doloribus. Consequatur aperiam facilis culpa fuga quia! Labore, sequi! Optio officiis obcaecati tempora voluptates consequuntur, placeat ad.',
+      'User-centered interfaces for web and mobile apps, shaped around usability and clarity. From wireframes and prototypes to consistent design systems, every screen is built to feel intuitive.',
     services: [
       ['Web app', 'Branding'],
       ['Mobile app', 'Logo'],
@@ -38,7 +42,7 @@ export const CARDS = [
   {
     title: 'Fullstack development',
     description:
-      'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ipsam alias placeat temporibus mollitia doloribus. Consequatur aperiam facilis culpa fuga quia! Labore, sequi! Optio officiis obcaecati tempora voluptates consequuntur, placeat ad.',
+      'Modern, responsive websites and web applications written with clean, maintainable code. Focused on smooth functionality, solid architecture, and optimizing performance end to end.',
     services: [
       ['Online shop', 'Web application'],
       ['CMS', 'API Development'],
@@ -49,9 +53,56 @@ export const CARDS = [
   {
     title: 'Mobile development',
     description:
-      'Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ipsam alias placeat temporibus mollitia doloribus. Consequatur aperiam facilis culpa fuga quia! Labore, sequi! Optio officiis obcaecati tempora voluptates consequuntur, placeat ad.',
+      'Mobile applications built for everyday reliability across Android and modern devices. Every flow is tested manually and refined so the app feels fast, responsive, and dependable.',
     services: [['Android', 'IOS']],
     number: '03.',
+    classes: 'border-t border-gray-1/50',
+  },
+];
+
+export const EXPERIENCE_CARDS = [
+  {
+    title: 'Upwork Freelancing',
+    description:
+      'On Upwork, I help clients build responsive websites and mobile apps while making sure everything works reliably. From clean code to thorough testing, my focus is turning ideas into solid digital products.',
+    services: [
+      ['₹4,17,238 Earned', 'Rising Talent'],
+      ['Full-Stack Dev', 'QA Testing'],
+    ],
+    number: '01.',
+    classes: '',
+  },
+  {
+    title: '[CCC] Test Suite Management',
+    description:
+      'I partnered with this client long-term to organize and automate their testing workflow. By keeping their test suites structured and catching issues early, we made every release smoother and more dependable.',
+    services: [
+      ['₹3,98,228 Earned', '5.0★ Rating'],
+      ['QA Management', 'Test Automation'],
+    ],
+    number: '02.',
+    classes: 'border-t border-gray-1/50',
+  },
+  {
+    title: 'QA Testing Training',
+    description:
+      'I worked closely with the client to teach practical manual testing and quality assurance from the ground up. We focused on real-world test cases, bug reporting, and building confidence in everyday QA work.',
+    services: [
+      ['₹19,010 Earned', '5.0★ Rating'],
+      ['Manual Testing', 'QA Engineering'],
+    ],
+    number: '03.',
+    classes: 'border-t border-gray-1/50',
+  },
+  {
+    title: 'Upwork Portfolio Projects',
+    description:
+      'Alongside client contracts, I built Pico to make personal finance tracking simple and a custom portfolio site to showcase my work. Both projects reflect my care for clean interfaces and everyday usability.',
+    services: [
+      ['Pico Finance App', 'Portfolio Website'],
+      ['App Design', 'Web Development'],
+    ],
+    number: '04.',
     classes: 'border-t border-gray-1/50',
   },
 ];
@@ -84,7 +135,7 @@ export const APPROACH_CARDS = [
     icon: Fifth,
     title: 'Final result',
     description:
-      'Lorem ipsum dolor, sit amet consectetur adipisicing elit. Voluptates laboriosam ad eius, culpa soluta ab. Beatae optio quas adipisci aliquam quia velit soluta iste dicta, modi tenetur magnam, aut laborum placeat est. Unde minima amet illo eveniet qui sunt omnis laudantium laboriosam, officia dignissimos molestias tempore velit. Provident, explicabo. Dolor.',
+      'After testing and your feedback are complete, we deliver a polished, reliable product ready for real users—with clean code and ongoing support whenever you need updates.',
   },
 ];
 
@@ -105,10 +156,10 @@ export const RADIO_FIELDS = [
     title: 'What is your budget category?',
     classes: '',
     radioArray: [
-      { name: '$2000 - $4000', value: '2-4' },
-      { name: '$4000 - $8000', value: '4-8' },
-      { name: '$8000 - $10000', value: '8-10' },
-      { name: '$10000', value: '10+' },
+      { name: 'Under ₹25,000', value: '<25k-inr' },
+      { name: '₹25,000 – ₹75,000', value: '25k-75k-inr' },
+      { name: '₹75,000 – ₹1,50,000', value: '75k-1.5l-inr' },
+      { name: '₹1,50,000+', value: '1.5l+-inr' },
     ],
     formKey: '_budget',
   },
@@ -128,9 +179,9 @@ export const RADIO_FIELDS = [
     classes: '',
     radioArray: [
       { name: 'As fast as possible', value: 'max-fast' },
-      { name: 'High priority ', value: 'high-prio ' },
+      { name: 'High priority', value: 'high-prio' },
       { name: 'Regular time', value: 'regular' },
-      { name: 'Take your time ', value: 'take-your-time' },
+      { name: 'Take your time', value: 'take-your-time' },
     ],
     formKey: '_quickness',
   },
@@ -138,7 +189,7 @@ export const RADIO_FIELDS = [
 
 export const INPUT_FIELDS = [
   { label: 'Your name', name: 'first', classes: 'inline-block !w-[calc(50%-2vw)] mr-[4vw]', required: true },
-  { label: 'Phone', name: 'phone', classes: 'inline-block !w-[calc(50%-2vw)]', type: 'number', required: true },
+  { label: 'Phone', name: 'phone', classes: 'inline-block !w-[calc(50%-2vw)]', type: 'tel', required: true },
   { label: 'Email', name: 'email', classes: '', type: 'email' },
   { label: 'Company name', name: 'company', classes: '', required: true },
   { label: 'Company website', name: 'websiteUrl', classes: '' },
@@ -156,4 +207,5 @@ export const BOOK_FORM_DEFAULT_STATE = {
   company: '',
   websiteUrl: '',
   message: '',
+  _trap: '',
 };

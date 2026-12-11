@@ -13,11 +13,14 @@ const Index: FC<Props> = ({ cards, itemClasses, wrapperClasses }) => {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   return (
-    <div className={cn('grid md:grid-cols-2 ', itemClasses)}>
+    <div className={cn('grid grid-cols-2 md:grid-cols-1', itemClasses)}>
       {cards.map((card, idx) => (
         <div
           key={idx}
-          className={cn('relative flex flex-col px-[0.4vw] md:px-[0.6vw] md:py-[0.5vw] py-[0.3vw] last:col-span-2 md:col-span-2', itemClasses)}
+          className={cn(
+            'relative flex flex-col px-[0.4vw] py-[0.3vw] last:col-span-2 md:px-[0.6vw] md:py-[0.5vw] md:last:col-span-1',
+            itemClasses,
+          )}
           onMouseEnter={() => setHoveredIdx(idx)}
           onMouseLeave={() => setHoveredIdx(null)}
         >

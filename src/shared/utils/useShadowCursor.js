@@ -1,17 +1,18 @@
 const initCursor = () => {
   // anim setup || in an active project you can set this to the html body. however ive found a bound box to the viewport looks + performs better
   const canvas = document.getElementById('fluid');
+  if (!canvas) return () => {};
   resizeCanvas();
 
   let config = {
-    SIM_RESOLUTION: 128,
-    DYE_RESOLUTION: 1440,
-    CAPTURE_RESOLUTION: 512,
+    SIM_RESOLUTION: 64,
+    DYE_RESOLUTION: 512,
+    CAPTURE_RESOLUTION: 256,
 
     DENSITY_DISSIPATION: 3.5,
     VELOCITY_DISSIPATION: 1.5,
     PRESSURE: 0.1,
-    PRESSURE_ITERATIONS: 20,
+    PRESSURE_ITERATIONS: 10,
     CURL: 3,
     SPLAT_RADIUS: 0.6,
     SPLAT_FORCE: 6500,
@@ -609,7 +610,6 @@ const initCursor = () => {
   let divergence;
   let curl;
   let pressure;
-  let ditheringTexture = createTextureAsync('../app/themes/flipp/dist/images/LDR_LLL1_0.png');
 
   const blurProgram = new Program(blurVertexShader, blurShader);
   const copyProgram = new Program(baseVertexShader, copyShader);
@@ -784,8 +784,11 @@ const initCursor = () => {
 
   let lastUpdateTime = Date.now();
   let colorUpdateTimer = 0.0;
+  let rafId = 0;
+  let destroyed = false;
 
   function update() {
+    if (destroyed) return;
     const dt = calcDeltaTime();
     // console.log(dt)
     if (resizeCanvas()) initFramebuffers();
@@ -793,7 +796,7 @@ const initCursor = () => {
     applyInputs();
     step(dt);
     render(null);
-    requestAnimationFrame(update);
+    rafId = requestAnimationFrame(update);
   }
 
   function calcDeltaTime() {
@@ -953,15 +956,15 @@ const initCursor = () => {
     return radius;
   }
 
-  window.addEventListener('mousedown', (e) => {
+  const handleMouseDown = (e) => {
     let pointer = pointers[0];
     let posX = scaleByPixelRatio(e.clientX);
     let posY = scaleByPixelRatio(e.clientY);
     updatePointerDownData(pointer, -1, posX, posY);
     clickSplat(pointer);
-  });
+  };
 
-  document.body.addEventListener('mousemove', function handleFirstMouseMove(e) {
+  function handleFirstMouseMove(e) {
     let pointer = pointers[0];
     let posX = scaleByPixelRatio(e.clientX);
     let posY = scaleByPixelRatio(e.clientY);
@@ -970,20 +973,19 @@ const initCursor = () => {
     update();
     updatePointerMoveData(pointer, posX, posY, color);
 
-    // Remove this event listener after the first mousemove event
     document.body.removeEventListener('mousemove', handleFirstMouseMove);
-  });
+  }
 
-  window.addEventListener('mousemove', (e) => {
+  const handleMouseMove = (e) => {
     let pointer = pointers[0];
     let posX = scaleByPixelRatio(e.clientX);
     let posY = scaleByPixelRatio(e.clientY);
     let color = pointer.color;
 
     updatePointerMoveData(pointer, posX, posY, color);
-  });
+  };
 
-  document.body.addEventListener('touchstart', function handleFirstTouchStart(e) {
+  function handleFirstTouchStart(e) {
     const touches = e.targetTouches;
     let pointer = pointers[0];
 
@@ -995,11 +997,10 @@ const initCursor = () => {
       updatePointerDownData(pointer, touches[i].identifier, posX, posY);
     }
 
-    // Remove this event listener after the first touchstart event
     document.body.removeEventListener('touchstart', handleFirstTouchStart);
-  });
+  }
 
-  window.addEventListener('touchstart', (e) => {
+  const handleTouchStart = (e) => {
     const touches = e.targetTouches;
     let pointer = pointers[0];
     for (let i = 0; i < touches.length; i++) {
@@ -1007,30 +1008,34 @@ const initCursor = () => {
       let posY = scaleByPixelRatio(touches[i].clientY);
       updatePointerDownData(pointer, touches[i].identifier, posX, posY);
     }
-  });
+  };
 
-  window.addEventListener(
-    'touchmove',
-    (e) => {
-      const touches = e.targetTouches;
-      let pointer = pointers[0];
-      for (let i = 0; i < touches.length; i++) {
-        let posX = scaleByPixelRatio(touches[i].clientX);
-        let posY = scaleByPixelRatio(touches[i].clientY);
-        updatePointerMoveData(pointer, posX, posY, pointer.color);
-      }
-    },
-    false,
-  );
+  const handleTouchMove = (e) => {
+    const touches = e.targetTouches;
+    let pointer = pointers[0];
+    for (let i = 0; i < touches.length; i++) {
+      let posX = scaleByPixelRatio(touches[i].clientX);
+      let posY = scaleByPixelRatio(touches[i].clientY);
+      updatePointerMoveData(pointer, posX, posY, pointer.color);
+    }
+  };
 
-  window.addEventListener('touchend', (e) => {
+  const handleTouchEnd = (e) => {
     const touches = e.changedTouches;
     let pointer = pointers[0];
 
     for (let i = 0; i < touches.length; i++) {
       updatePointerUpData(pointer);
     }
-  });
+  };
+
+  window.addEventListener('mousedown', handleMouseDown);
+  document.body.addEventListener('mousemove', handleFirstMouseMove);
+  window.addEventListener('mousemove', handleMouseMove);
+  document.body.addEventListener('touchstart', handleFirstTouchStart, { passive: true });
+  window.addEventListener('touchstart', handleTouchStart, { passive: true });
+  window.addEventListener('touchmove', handleTouchMove, { passive: true });
+  window.addEventListener('touchend', handleTouchEnd);
 
   function updatePointerDownData(pointer, id, posX, posY) {
     pointer.id = id;
@@ -1135,7 +1140,7 @@ const initCursor = () => {
   }
 
   function scaleByPixelRatio(input) {
-    let pixelRatio = window.devicePixelRatio || 1;
+    let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
     return Math.floor(input * pixelRatio);
   }
 
@@ -1148,6 +1153,18 @@ const initCursor = () => {
     }
     return hash;
   }
+
+  return () => {
+    destroyed = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    window.removeEventListener('mousedown', handleMouseDown);
+    document.body.removeEventListener('mousemove', handleFirstMouseMove);
+    window.removeEventListener('mousemove', handleMouseMove);
+    document.body.removeEventListener('touchstart', handleFirstTouchStart);
+    window.removeEventListener('touchstart', handleTouchStart);
+    window.removeEventListener('touchmove', handleTouchMove);
+    window.removeEventListener('touchend', handleTouchEnd);
+  };
 };
 
 export default initCursor;

@@ -1,45 +1,41 @@
-'use client';
+import type { Metadata } from 'next';
+import { Montserrat, JetBrains_Mono } from 'next/font/google';
 
-import Lenis from 'lenis';
-
-import { Montserrat } from 'next/font/google';
-import { useEffect, useState } from 'react';
-
-const montserrat = Montserrat({ subsets: ['latin'] });
-
+import SmoothScroll from '@/components/SmoothScroll';
 import '@/shared/styles/globals.scss';
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  variable: '--font-sans',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+});
+
+export const metadata: Metadata = {
+  title: 'Haneef S. — Full-Stack Developer & QA Tester',
+  description:
+    'Full-Stack Developer, QA Tester, and UI/UX Designer from Kakinada, India. Building responsive web & mobile apps with thorough manual and automated testing.',
+  openGraph: {
+    title: 'Haneef S. — Full-Stack Developer & QA Tester',
+    description:
+      'Full-Stack Developer, QA Tester, and UI/UX Designer from Kakinada, India. Building reliable web & mobile applications.',
+    type: 'website',
+  },
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [dimension, setDimension] = useState<any>(null);
-
-  useEffect(() => {
-    const lenis = new Lenis();
-
-    const raf = (time: number) => {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    };
-
-    const resize = () => {
-      setDimension({ width: window.innerWidth, height: window.innerHeight });
-    };
-
-    window.addEventListener('resize', resize);
-    requestAnimationFrame(raf);
-    resize();
-
-    requestAnimationFrame(raf);
-  }, []);
   return (
-    <html lang="ru">
-      <body className={montserrat.className}>
-        <main>
-          {children}
-        </main>
+    <html lang="en" className={`${montserrat.variable} ${jetbrainsMono.variable}`}>
+      <body className={`${montserrat.className} bg-bg-1 antialiased`}>
+        <SmoothScroll />
+        <main className="relative z-[1]">{children}</main>
       </body>
     </html>
   );
