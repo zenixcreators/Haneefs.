@@ -7,9 +7,9 @@ import 'lenis/dist/lenis.css';
 export default function SmoothScroll() {
   useEffect(() => {
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.12,
       smoothWheel: true,
-      wheelMultiplier: 0.9,
+      wheelMultiplier: 1,
     });
 
     window.__lenis = lenis;

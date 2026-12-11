@@ -5,19 +5,18 @@ const initCursor = () => {
   resizeCanvas();
 
   let config = {
-    SIM_RESOLUTION: 64,
-    DYE_RESOLUTION: 512,
+    SIM_RESOLUTION: 48,
+    DYE_RESOLUTION: 384,
     CAPTURE_RESOLUTION: 256,
 
     DENSITY_DISSIPATION: 3.5,
     VELOCITY_DISSIPATION: 1.5,
     PRESSURE: 0.1,
-    PRESSURE_ITERATIONS: 10,
+    PRESSURE_ITERATIONS: 8,
     CURL: 3,
     SPLAT_RADIUS: 0.6,
     SPLAT_FORCE: 6500,
-    SHADING: true,
-    // COLOR_UPDATE_SPEED: 1000,
+    SHADING: false,
     COLOR_UPDATE_SPEED: 10,
     PAUSED: false,
     BACK_COLOR: { r: 0, g: 0, b: 0 },
@@ -783,14 +782,38 @@ const initCursor = () => {
   initFramebuffers();
 
   let lastUpdateTime = Date.now();
+  let lastInteractionTime = Date.now();
   let colorUpdateTimer = 0.0;
   let rafId = 0;
+  let isRunning = false;
   let destroyed = false;
 
+  const IDLE_TIMEOUT_MS = 2200;
+
+  function startLoop() {
+    if (destroyed || isRunning) return;
+    isRunning = true;
+    lastUpdateTime = Date.now();
+    rafId = requestAnimationFrame(update);
+  }
+
   function update() {
-    if (destroyed) return;
+    if (destroyed) {
+      isRunning = false;
+      return;
+    }
+
+    if (Date.now() - lastInteractionTime > IDLE_TIMEOUT_MS) {
+      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.clearColor(0.0, 0.0, 0.0, 0.0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      isRunning = false;
+      rafId = 0;
+      return;
+    }
+
     const dt = calcDeltaTime();
-    // console.log(dt)
     if (resizeCanvas()) initFramebuffers();
     updateColors(dt);
     applyInputs();
@@ -957,35 +980,41 @@ const initCursor = () => {
   }
 
   const handleMouseDown = (e) => {
+    lastInteractionTime = Date.now();
     let pointer = pointers[0];
     let posX = scaleByPixelRatio(e.clientX);
     let posY = scaleByPixelRatio(e.clientY);
     updatePointerDownData(pointer, -1, posX, posY);
     clickSplat(pointer);
+    startLoop();
   };
 
   function handleFirstMouseMove(e) {
+    lastInteractionTime = Date.now();
     let pointer = pointers[0];
     let posX = scaleByPixelRatio(e.clientX);
     let posY = scaleByPixelRatio(e.clientY);
     let color = generateColor();
 
-    update();
     updatePointerMoveData(pointer, posX, posY, color);
+    startLoop();
 
     document.body.removeEventListener('mousemove', handleFirstMouseMove);
   }
 
   const handleMouseMove = (e) => {
+    lastInteractionTime = Date.now();
     let pointer = pointers[0];
     let posX = scaleByPixelRatio(e.clientX);
     let posY = scaleByPixelRatio(e.clientY);
     let color = pointer.color;
 
     updatePointerMoveData(pointer, posX, posY, color);
+    startLoop();
   };
 
   function handleFirstTouchStart(e) {
+    lastInteractionTime = Date.now();
     const touches = e.targetTouches;
     let pointer = pointers[0];
 
@@ -993,14 +1022,15 @@ const initCursor = () => {
       let posX = scaleByPixelRatio(touches[i].clientX);
       let posY = scaleByPixelRatio(touches[i].clientY);
 
-      update();
       updatePointerDownData(pointer, touches[i].identifier, posX, posY);
     }
 
+    startLoop();
     document.body.removeEventListener('touchstart', handleFirstTouchStart);
   }
 
   const handleTouchStart = (e) => {
+    lastInteractionTime = Date.now();
     const touches = e.targetTouches;
     let pointer = pointers[0];
     for (let i = 0; i < touches.length; i++) {
@@ -1008,9 +1038,11 @@ const initCursor = () => {
       let posY = scaleByPixelRatio(touches[i].clientY);
       updatePointerDownData(pointer, touches[i].identifier, posX, posY);
     }
+    startLoop();
   };
 
   const handleTouchMove = (e) => {
+    lastInteractionTime = Date.now();
     const touches = e.targetTouches;
     let pointer = pointers[0];
     for (let i = 0; i < touches.length; i++) {
@@ -1018,6 +1050,7 @@ const initCursor = () => {
       let posY = scaleByPixelRatio(touches[i].clientY);
       updatePointerMoveData(pointer, posX, posY, pointer.color);
     }
+    startLoop();
   };
 
   const handleTouchEnd = (e) => {
@@ -1140,8 +1173,7 @@ const initCursor = () => {
   }
 
   function scaleByPixelRatio(input) {
-    let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-    return Math.floor(input * pixelRatio);
+    return Math.floor(input);
   }
 
   function hashCode(s) {

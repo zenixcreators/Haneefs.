@@ -1,5 +1,5 @@
-import { FC, ReactNode, useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { FC, ReactNode } from 'react';
+import { motion } from 'framer-motion';
 
 interface Props {
   children: ReactNode;
@@ -7,16 +7,15 @@ interface Props {
   offset?: any;
 }
 
-const Index: FC<Props> = ({ children, classes, offset }) => {
-  const container = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: container,
-    offset: offset || ['end 0.9', 'start 0.9'],
-  });
-
-  const opacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
+const Index: FC<Props> = ({ children, classes }) => {
   return (
-    <motion.div className={`will-change-opacity ${classes || ''}`} ref={container} style={{ opacity }}>
+    <motion.div
+      className={classes}
+      initial={{ opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+    >
       {children}
     </motion.div>
   );
